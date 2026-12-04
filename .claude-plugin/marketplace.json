@@ -10,8 +10,8 @@
     {
       "name": "engineering",
       "source": "./plugins/engineering",
-      "description": "Craft skills for building software: code structure and naming, CLI and service design, product UI, layout forensics and style passes, web compliance (Impressum, consent, DSGVO), health-critical audit, fork stewardship, spec writing, project conception, reverse engineering for interoperability, rooting owned embedded devices via firmware modification.",
-      "version": "0.8.4",
+      "description": "Craft skills for building software: code structure and naming, CLI and service design, product UI, layout forensics and style passes, web compliance (Impressum, consent, DSGVO), health-critical audit, fork stewardship, spec writing, project conception, reverse engineering for interoperability, rooting owned embedded devices via firmware modification, training and fine-tuning AI models, building games to proof of play.",
+      "version": "0.9.0",
       "category": "development",
       "keywords": [
         "engineering",
@@ -24,7 +24,10 @@
         "audit",
         "reverse-engineering",
         "device-rooting",
-        "embedded-firmware"
+        "embedded-firmware",
+        "model-training",
+        "fine-tuning",
+        "game-development"
       ],
       "homepage": "https://github.com/secondtruth/agent-skills"
     },
