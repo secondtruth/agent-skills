@@ -4,7 +4,7 @@ Agent Skills by [secondtruth](https://github.com/secondtruth), packaged as a plu
 
 | Plugin | Skills |
 |---|---|
-| `engineering` | code-craftsmanship, cli-design, service-application-design, product-ui-design, layout-forensics, style-pass, web-compliance, health-critical-audit, fork-stewardship, spec-writing, project-conception, reverse-engineering, device-rooting |
+| `engineering` | code-craftsmanship, cli-design, service-application-design, product-ui-design, layout-forensics, style-pass, web-compliance, health-critical-audit, fork-stewardship, spec-writing, project-conception, reverse-engineering, device-rooting, model-training, game-building |
 | `thinking` | analytical-lenses, critical-traditions, brainstorming, game-conception, self-review, roadmap-management |
 | `agent-workflows` | handoff-debrief, context-seeding, consolidate-space, ai-entity-creator, information-retrieval, consulting-ai-assistants, driving-ai-chat-websites, youtube-video-ingestion, designer-setup, skill-scouting |
 
