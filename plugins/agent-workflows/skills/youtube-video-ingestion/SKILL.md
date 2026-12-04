@@ -189,8 +189,11 @@ the video, take its timestamps from Gemini's answer, fetch one-second sections t
 ```bash
 yt-dlp -q -f 'bv*[height<=1080]' --download-sections "*<t>-<t+1>" --download-sections "*<u>-<u+1>" \
   -o '<scratch>/segments/%(section_start)s.%(ext)s' "<url>"
-ffmpeg -sseof -0.2 -i <scratch>/segments/<t>.mp4 -frames:v 1 -q:v 2 <scratch>/frames/<t>.jpg
+ffmpeg -sseof -0.2 -i <scratch>/segments/<t>.<ext> -frames:v 1 -q:v 2 <scratch>/frames/<t>.jpg
 ```
+
+`<ext>` is the container of the stream yt-dlp picked, `mp4` or `webm`; read it from the
+file it wrote.
 
 This downloads parts of the video, so it waits for the user's go-ahead with the source,
 the sections and an estimate of the size; the segments are deleted once the frames are
