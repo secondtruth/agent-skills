@@ -1,14 +1,32 @@
 ---
 name: context-seeding
 license: MIT
-description: Set up Claude.ai Projects and Cowork Projects — Instructions, curated Knowledge, and the audit of a Project that "isn't working well". Use when the user creates or reworks a Project, asks what belongs in Project Knowledge versus Instructions, or says their Project keeps forgetting things.
+description: Set up or audit Claude Projects, both new ones with a Project coordinator and threads and classic chat/Cowork ones — instructions, context, memory. Use when the user creates or reworks a Project, asks what belongs in instructions versus knowledge, context or memory, or says their Project keeps forgetting things.
 ---
 
 # Context Seeding for Claude Projects
 
-A skill for turning a vague "I want a Project for X" into a Project that actually behaves the way the user wants on turn one — through deliberate Instructions and curated context. Covers both **Claude.ai Projects** (web/app chat) and **Cowork Projects** (desktop agent).
+A skill for turning a vague "I want a Project for X" into a Project that actually behaves the way the user wants on turn one — through deliberate Instructions and curated context.
 
-**For Cowork-specific guidance** (layered context, folder structure, memory, plugins, import from Chat): read `references/cowork.md` after this file.
+## Which kind of Project
+
+Claude Cowork and chat are one Claude (rolling out since September 2026; on Team and Enterprise behind the **Chat and Cowork unified** setting). The choice of mode is gone, a Project works in every conversation, and Cowork's "Global instructions" are part of **Instructions for Claude**. So "Claude.ai Project or Cowork Project?" is no longer the question. The question is which of two kinds of Project this is:
+
+| | Classic project | Project (new version, public beta) |
+|---|---|---|
+| What it is | A workspace that groups conversations and reference files | One ongoing **project conversation** in which Claude, as **Project coordinator**, starts a **thread** per piece of work, runs threads in parallel and reports back |
+| Where it lives | claude.ai chat and Cowork | claude.ai/code, the Code tab of the desktop app, the mobile app; also chat and Cowork where it has rolled out |
+| Standing context | Project instructions and project knowledge; in Cowork also a local folder, a linked chat project, URLs and project memory | Project instructions, initial goal, project memory, Context (files, folders, Google Drive folders), repositories, cloud environment |
+| Where work runs | In the conversation or Cowork task | Each thread is a cloud session, or a session on the user's own computer through Remote Control |
+| Sharing | Team and Enterprise | Private to its creator |
+
+A new Project has an **Overview** pane with a **Threads** tab; a classic one lacks both. In the **New project** dialog the **Project coordinator** toggle decides the kind, where it is shown. A classic project can be upgraded from its own page: the new Project gets copies of instructions, files and memory, and the original is archived. A new Project uses the plan faster than a single session, since every thread is a full session.
+
+The launch post said "project chat" and "Library" where the docs now say "project conversation" and "Context". Labels, limits and availability keep moving: before quoting one to the user, check `code.claude.com/docs/en/claude-projects` (new) or the Help Center article "What are projects?" (classic).
+
+**For a new Project** (what threads start with, the brief, where facts live, delivery): read `references/new-projects.md` after this file.
+
+**For a classic Cowork project** (folder structure, iterative seeding through memory, import and upgrade): read `references/cowork.md` after this file.
 
 ## Mental model
 
@@ -16,23 +34,26 @@ Claude offers multiple context layers. Every layer has a scope — putting the r
 
 | Layer | Scope | What goes here |
 |---|---|---|
-| Profile Preferences / Global Instructions | Every session, everywhere | Identity, universal style, language defaults |
-| Skills | Every session where relevant (auto-triggered) | Reusable patterns: writing voice, report format, review checklists |
-| Project Instructions | Every turn in this Project | Purpose, role, scope, project-specific behavior, anti-patterns |
-| Project Knowledge / Folder Context | Retrieved on demand | Reference docs, examples, specs, source material |
+| Instructions for Claude (Settings > Your Claude; "profile preferences" in older UI) | Every conversation on the account | Identity, universal style, language defaults |
+| Skills, plugins, connectors (Customize) | Account-wide, loaded when relevant; cloud threads get the ones enabled on the account | Reusable patterns: writing voice, report format, review checklists |
+| Project instructions | Classic: every conversation in the Project. New: the Project coordinator and every new thread | Purpose, role, scope, project-specific behavior, anti-patterns |
+| Project memory | New: notes Claude keeps as files; every cloud thread reads the `MEMORY.md` index when it starts. Classic: per-project memory in Cowork | Decisions, corrections and pitfalls that emerge while working |
+| Repository `CLAUDE.md` (new Projects) | Every cloud thread that clones that repository | Rules about one repository: build, test, conventions |
+| Knowledge: project knowledge (classic), Context (new), folder (classic Cowork) | Read on demand | Reference docs, examples, specs, source material |
 
-**The cardinal rule**: behavior goes in Instructions (or Skills/Global for cross-project behavior), facts go in Knowledge. Mixing them is the #1 reason Projects feel "off" — rules buried in a knowledge PDF get ignored, and reference data stuffed into Instructions burns context on every turn.
+**The cardinal rule**: behavior goes in Instructions (or a Skill or Instructions for Claude for cross-project behavior), facts go in Knowledge. Mixing them is the #1 reason Projects feel "off" — rules buried in a knowledge PDF get ignored, and reference data stuffed into Instructions burns context on every turn. Memory is the layer for what is learned along the way; once a memory note has proven stable and important, promote it into the Instructions.
 
 ### Where does this rule belong?
 
 Before adding a line to Project Instructions, run this check:
 
-- **Would you want this in every session, not just this Project?** → Profile Preferences / Global Instructions.
+- **Would you want this in every conversation, not just this Project?** → Instructions for Claude.
 - **Would you want this same behavior in a second Project?** → It's a Skill. Extract it.
-- **Is it specific to THIS Project's scope, role, or domain?** → Project Instructions. Correct place.
-- **Is it a fact, not a behavior?** → Knowledge / folder context. Don't waste Instructions tokens on it.
+- **Is it specific to THIS Project's scope, role, or domain?** → Project instructions. Correct place.
+- **Is it about one repository rather than the Project?** → That repository's `CLAUDE.md` (new Projects).
+- **Is it a fact, not a behavior?** → Knowledge, or a memory note if it will keep changing. Don't waste Instructions tokens on it.
 
-Duplicating rules across layers wastes tokens and risks contradictions. When in doubt, place it at the broadest applicable layer. Claude can review its own system prompt to see which Profile Preferences, Global Instructions, and skills are currently active — check there before adding something that's already covered.
+Duplicating rules across layers wastes tokens and risks contradictions. When in doubt, place it at the broadest applicable layer. Claude can review its own system prompt to see which account-wide instructions and skills are currently active — check there before adding something that's already covered.
 
 ## Workflow
 
@@ -45,11 +66,11 @@ Two paths, both starting with recon:
 
 Before asking the user anything, gather existing context from every source available. The more you already know, the sharper your interview questions become.
 
-**Self-check**: Inspect your own system prompt and available tools first. Identify active Profile Preferences / Global Instructions, loaded skills, and connected MCPs/connectors. Anything already covered at these layers doesn't need to be repeated in Project Instructions — and knowing what's there shapes the interview.
+**Self-check**: Inspect your own system prompt and available tools first. Identify the active Instructions for Claude, loaded skills, and connected MCPs/connectors. Anything already covered at these layers doesn't need to be repeated in Project Instructions — and knowing what's there shapes the interview.
 
 **Past conversations**: Search chat history for conversations related to the Project's topic. These often contain implicit decisions, preferences, and pain points that never got written down. Extract anything that looks like a behavior rule, a scope decision, or a repeated complaint — these are interview shortcuts and anti-pattern candidates.
 
-**Existing Project context**: If the user is reworking or extending an existing Project, review what's already in its Knowledge base or folder. Note what's there, what looks stale, and what's missing. This feeds directly into the Audit path or saves you from recommending files the user already has.
+**Existing Project context**: If the user is reworking or extending an existing Project, review what it already holds: project knowledge or folder for a classic project; instructions, memory files (start at `MEMORY.md`), the Context tab and the repository list for a new one. From outside a Project you usually can't read any of this, so ask the user to paste the instructions and list the files. Note what's there, what looks stale, and what's missing. This feeds directly into the Audit path or saves you from recommending files the user already has.
 
 **External knowledge bases** (Notion, Google Drive, etc.): Search for pages related to the Project's topic. What you find changes the interview:
 
@@ -70,7 +91,10 @@ Interview first. When the `grilling` skill is among your available skills, run t
 - **Recurring context**: What information will Claude need to know on *every* turn? (These become Instructions candidates.)
 - **Reference material**: What information will Claude need *sometimes*? (These become Knowledge candidates.)
 - **Known failure modes**: Has the user tried this before and watched Claude screw it up? What did it do wrong? (Gold — these become explicit anti-patterns in the Instructions.)
-- **Platform**: Is this for Claude.ai (chat) or Cowork (desktop agent)? This determines the context architecture. If Cowork: read `references/cowork.md` for the expanded interview and setup flow.
+- **Project type**: New Project (Project coordinator on) or classic? This determines the context architecture. Recommend new when the work keeps producing tasks; classic fits a plain reference-and-chat workspace, or one that has to be shared with other people. Then read the matching reference: `references/new-projects.md`, or `references/cowork.md` for a classic Cowork project.
+- **Where threads run** (new Projects): in the cloud, on the user's own computer through Remote Control, or both? Which repositories, and which resources exist only on a machine (local database, GPU, game install, VPN)?
+- **Go-ahead** (new Projects): what may a thread do unasked, and what needs a yes first — push, merge, publish, delete, spend?
+- **Neighbours**: Which other Projects does the user run, and what belongs there instead of here? See "Several Projects side by side".
 
 If the user already has a draft or an existing Project, skip to the Audit path below.
 
@@ -112,6 +136,8 @@ After the opening, Instructions are composed from the blocks in `references/buil
 
 **Length target**: 300–800 words for most Projects. If you're pushing past 1500, you're probably putting facts in that belong in Knowledge, or you're over-specifying behavior Claude already does by default. Instructions consume tokens on every turn — brevity is a feature.
 
+**In a new Project** the instructions are a brief for the Project coordinator and for every new thread, with a hard limit of 16,000 characters: read `references/new-projects.md` for what that brief has to cover.
+
 Done when the draft fits the length target and every line is a behaviour or an every-turn fact.
 
 ### 4. Curate the Knowledge base
@@ -119,7 +145,7 @@ Done when the draft fits the length target and every line is a behaviour or an e
 For each candidate file, ask: **"Will Claude need this on *every* turn, *some* turns, or *rarely*?"**
 
 - **Every turn** → it's not Knowledge, it's Instructions. Extract the essential bits and inline them.
-- **Some turns** → perfect Knowledge candidate. Upload it (or place it in the folder for Cowork).
+- **Some turns** → perfect Knowledge candidate. Upload it to project knowledge (classic), add it to Context (new), or place it in the folder (classic Cowork).
 - **Rarely** → leave it out. Let the user paste it when needed, or store it externally and link.
 
 Done when every candidate file has an every/some/rarely verdict.
@@ -131,7 +157,7 @@ Done when every candidate file has an every/some/rarely verdict.
 - Structured data the Project queries against
 
 **Keep out of Knowledge**:
-- Behavior rules ("always respond in German") — goes in Instructions (or Skills/Global)
+- Behavior rules ("always respond in German") — goes in Instructions (or a Skill, or Instructions for Claude)
 - Tiny snippets (< 1 page) — inline them in Instructions
 - Stale or superseded material — retrieval will surface the wrong thing
 - Giant dumps "just in case" — signal-to-noise matters, retrieval isn't magic
@@ -143,6 +169,8 @@ Done when every candidate file has an every/some/rarely verdict.
 - Split huge files by topic if they cover multiple domains; keep cohesive files whole
 - If a file has a structure Claude should understand (sections, schemas), state it explicitly in the Instructions under "Context You Should Know"
 
+**In a new Project** Knowledge is spread over Context, repositories, project memory and each repository's `CLAUDE.md`, and threads on the user's own computer start without the memory: `references/new-projects.md` says what goes where.
+
 ### Audit path (existing Project)
 
 When the user says "my Project isn't working well," run the checklist in `references/audit.md` instead of the build steps. Findings feed back into a rewrite, so loop through Interview/Draft/Curate as needed afterward.
@@ -150,11 +178,21 @@ When the user says "my Project isn't working well," run the checklist in `refere
 ### 5. Ship it (both paths)
 
 Deliver:
-- The full Instructions as a code block (in English), ready to paste into the Project Instructions field
+- The full Instructions as a code block (in English), ready to paste into the Project instructions field (new Projects: **Project settings > General > Project instructions**; inside the Project, Claude can also set them when asked)
 - A list of recommended Knowledge files (with one-line justifications for each)
 - A list of things deliberately *not* included and why
 - Optionally: a suggested first test prompt the user can run to sanity-check the setup
-- For Cowork: see the extended delivery checklist in `references/cowork.md`
+- For a new Project: see the delivery checklist in `references/new-projects.md`
+- For a classic Cowork project: see the extended delivery checklist in `references/cowork.md`
+
+## Several Projects side by side
+
+A new Project belongs to one user and stands alone: it keeps its own instructions, memory and files, a thread can't move to another Project, and two Projects can't be merged. When the user runs several (a hub plus topic Projects, say):
+
+- **Draw the border in each Project's instructions**: what belongs here, and which Project takes the rest. Otherwise the user re-explains the split in every conversation.
+- **Share behavior at the account layer** — Instructions for Claude and skills — instead of copying blocks between Projects.
+- **Share facts through something every Project can reach**: a knowledge base behind a connector, a repository, or a folder on the user's machine. Name it under References in each Project's instructions.
+- **Scope by stream of work rather than by topic label.** A broad topic Project holds up while its tasks share repositories, context and rules. When the instructions start branching ("for X tasks…, for Y tasks…") or the memory fills up with one sub-area, split that area off.
 
 ## Knowledge-base integration (when available)
 
