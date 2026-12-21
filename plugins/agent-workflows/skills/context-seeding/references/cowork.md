@@ -1,47 +1,48 @@
-# Cowork-Specific Context Seeding
+# Seeding a Classic Cowork Project
 
-This reference extends the main SKILL.md for **Cowork Projects** — the desktop agent environment. Read the main skill first; this file covers what's different.
+This reference extends the main SKILL.md for **classic projects used with Cowork** — a project with a folder on the user's computer, scheduled tasks and its own memory. Read the main skill first; this file covers what's different. Chat and Cowork are one Claude now, so the same project also works in ordinary conversations; for the new version of projects, read `new-projects.md`.
 
-## Cowork's context architecture
+## Context architecture
 
-Cowork has a layered context system. Each layer adds specificity without replacing the others. In order of loading:
+A classic Cowork project has a layered context system. Each layer adds specificity without replacing the others. In order of loading:
 
 | Layer | Where to set it | Persistence | Scope |
 |---|---|---|---|
-| Global Instructions | Settings → Cowork | Permanent until edited | Every Cowork session |
-| Skills & Plugins | Customize sidebar | Permanent (toggled on/off) | Auto-triggered when relevant |
+| Instructions for Claude (Cowork's former Global instructions) | Settings > Your Claude | Permanent until edited | Every conversation on the account |
+| Skills & Plugins | Customize in the sidebar | Permanent (toggled on/off) | Auto-triggered when relevant |
 | Project Instructions | Project setup | Permanent until edited | Every task in this Project |
 | Context sources | Project setup | Permanent until removed | Available to read on demand |
-| Project Memory | Automatic | Persistent across sessions | Scoped to this Project only |
+| Project Memory | Automatic | Persistent across tasks | This Project, plus account memory unless **Use account memory** is off |
 
-A Cowork Project can have three types of **context sources**, and they can be combined:
+A classic Cowork project can have three types of **context sources**, and they can be combined:
 
 - **Local folder** — Claude reads and writes files directly on disk. The filesystem *is* the Knowledge base.
-- **Linked Chat project** — imports files and instructions from an existing Claude.ai Project. Useful for bridging Chat and Cowork without duplicating setup.
+- **Linked chat project** — brings in files and instructions from an existing classic project, without duplicating setup.
 - **URLs** — links to web pages, documentation, or live resources Claude can reference during tasks. Good for external style guides, API docs, or anything that should stay at its canonical URL rather than being copied locally.
 
-### Key differences from Claude.ai Projects
+### What the folder-based project adds
 
 - **Direct file access**: Claude reads and writes local files. No upload/download friction.
-- **Scoped project memory**: Claude remembers corrections and preferences across sessions within a Project. Claude.ai also has memory, but it's global (not project-scoped) and less granular. Cowork's memory is isolated per Project — nothing leaks.
+- **Project memory**: Claude remembers corrections and preferences across tasks within a Project. By default the Project also shares account memory with conversations outside it; turn off **Use account memory** under **Memory** on the project's page to keep it separate.
 - **Sub-agents**: Cowork can split work across parallel sub-agents. Context setup affects all of them.
 - **Scheduled tasks**: Recurring tasks run automatically. Instructions need to be robust enough to work unattended.
-- **Multiple context source types**: Local folders, linked Chat projects, and URLs can be combined in one Project.
+- **Multiple context source types**: Local folders, linked chat projects, and URLs can be combined in one Project.
+- **Saved to the account**: the project's name, instructions and memory live in the Claude account and appear on other devices; the folder and its files stay on the computer, and Claude reaches them only while Claude Desktop is open there.
 
-## Extended context check (for Cowork)
+## Extended context check
 
-The main skill's Step 0 already covers inspecting the system prompt for active skills, connectors, and instructions. In Cowork, also check:
+The main skill's Step 0 already covers inspecting the system prompt for active skills, connectors, and instructions. For a classic Cowork project, also check:
 
 - **Folder structure**: If the user has pointed to a folder, inspect it via file system tools. Understand what's already there before recommending a structure.
-- **Linked context sources**: Check whether Chat projects or URLs are attached as context. These affect what needs to go into Instructions vs. what's already accessible.
+- **Linked context sources**: Check whether linked chat projects or URLs are attached as context. These affect what needs to go into Instructions vs. what's already accessible.
 
 **Then ask the user only what you can't determine yourself:**
 
-- **"Will tasks in this Project run unattended?"** (Scheduled tasks, Dispatch from phone) — This is a planning decision, not system state. If yes, Instructions need to be more explicit because there's no human in the loop to catch ambiguity.
+- **"Will tasks in this Project run unattended?"** (Scheduled tasks, which can run in the cloud while the computer is off) — This is a planning decision, not system state. If yes, Instructions need to be more explicit because there's no human in the loop to catch ambiguity.
 
 ## Folder structure
 
-A well-organized folder is half the context. Unlike Claude.ai where you upload curated files, Cowork reads everything in the connected folder — so noise in the folder means noise in the context.
+A well-organized folder is half the context. Unlike project knowledge, where you upload curated files, Claude reads everything in the connected folder — so noise in the folder means noise in the context.
 
 There's no single correct structure. Choose based on Project type:
 
@@ -91,11 +92,11 @@ project-name/
 - **Separate inputs from outputs**: Claude should never accidentally overwrite source material.
 - **Use markdown for context files**: Better readability for Claude than PDF or DOCX.
 
-## Skills vs. Project Instructions in Cowork
+## Skills vs. Project Instructions
 
-The main skill covers the general rule ("if you'd want it in a second Project, it's a skill"). Here's the Cowork-specific nuance:
+The main skill covers the general rule ("if you'd want it in a second Project, it's a skill"). Here's the nuance for agentic work:
 
-**Skills in Cowork are operational, not just advisory.** In Chat, a skill influences a response. In Cowork, a skill governs every file Claude creates, every sub-agent it spawns, every scheduled task it runs. This makes skill quality much more important — and makes it critical to chunk skills rather than building monoliths.
+**Skills are operational, not just advisory.** In a quick answer, a skill influences a response. In a longer task, a skill governs every file Claude creates, every sub-agent it spawns, every scheduled task it runs. This makes skill quality much more important — and makes it critical to chunk skills rather than building monoliths.
 
 Recommended chunking:
 - **Voice/style skill**: How Claude writes (applies to everything)
@@ -108,40 +109,41 @@ Each stays focused. Claude never confuses which rules apply because each skill h
 
 ## Memory and iteration
 
-Cowork's scoped project memory changes the seeding philosophy. Claude.ai has global memory, but it's shared across all conversations and not project-scoped. In Cowork, memory is isolated per Project, which means corrections in one Project don't bleed into others. This makes iterative seeding more practical:
+Project memory changes the seeding philosophy: corrections given inside a Project are kept for its later tasks. This makes iterative seeding more practical:
 
 1. **Day 1**: Seed with Instructions and folder context. Keep Instructions at 80% — deliberately leave out edge cases you're not sure about yet.
 2. **First few tasks**: Run representative work. Review outputs. Give explicit feedback: "Next time, do X instead of Y" or "When you see pattern A, always handle it as B."
 3. **Memory accumulates**: Claude saves corrections automatically. Each session gets smarter within this Project.
 4. **Promotion checkpoint** (after ~5 sessions): Review what memory has accumulated. Promote the most important patterns back into Instructions (where they're guaranteed to be loaded, not just remembered). Delete memory entries that are now redundant with Instructions.
 
-This cycle is the Cowork equivalent of "seeding is iterative" — but with a mechanism (memory) that captures the iterations automatically instead of requiring the user to manually rewrite Instructions each time.
+This cycle is "seeding is iterative" — but with a mechanism (memory) that captures the iterations automatically instead of requiring the user to manually rewrite Instructions each time.
 
 ### Memory hygiene
 
 - Memory is append-only in practice. If Claude learned something wrong, correct it explicitly ("Forget that. The rule is actually X.").
 - Memory doesn't replace Instructions for critical rules. Memory might get crowded out in complex tasks; Instructions are always loaded.
-- Different Projects have different memories. If a correction applies everywhere, it belongs in Global Instructions or a skill, not in one Project's memory.
+- Different Projects have different memories. If a correction applies everywhere, it belongs in Instructions for Claude or a skill. With **Use account memory** on, check that a correction meant for one Project is worded so it stays there.
 
-## Importing from Claude.ai Projects
+## Importing and upgrading
 
-Claude cannot perform this import autonomously — it's a manual process in the Cowork UI. Guide the user through these steps:
+Both are manual steps in the app. Guide the user through them:
 
-1. **Use the built-in import** — Cowork can import a Chat project directly during Project setup ("Import a project"). This transfers both instructions and knowledge files automatically. Alternatively, the user can **link** the Chat project as a context source, which keeps both in sync without duplication.
-2. **Layer audit** — Claude.ai forces everything into two buckets (Instructions and Knowledge). Cowork has more layers. Recommend the user check for:
-   - Rules that belong in Global Instructions (they were project-scoped only because Chat doesn't have globals)
-   - Patterns that should be extracted into skills (they were inlined only because Chat doesn't have skills)
+1. **Import from project** — in the **New project** dialog, next to **Start from scratch** and **Use an existing folder**. It copies files and instructions from another project. Linking that project as a context source keeps one copy instead of two.
+2. **Layer audit** — after an import, check for:
+   - Rules that belong in Instructions for Claude, because they apply in every conversation
+   - Patterns that should be extracted into skills
    - Reference material that should be a live connector or URL link instead of a static file (e.g., Notion pages, Google Docs)
-3. **Enable relevant plugins** — Cowork has plugins for common workflows. Check if any cover ground the user was handling manually in Chat.
+3. **Enable relevant plugins** — check under **Customize** whether a plugin covers ground the user was handling by hand.
+4. **Upgrade to the new version** — when the work has outgrown a folder and keeps producing tasks, the project's page offers the upgrade. `new-projects.md` covers what moves and what to rework afterwards.
 
-## Delivery checklist (Cowork)
+## Delivery checklist (classic Cowork project)
 
-When shipping a Cowork Project setup, deliver:
+When shipping a classic Cowork project setup, deliver:
 
 - The full Instructions as a code block (in English)
 - Recommended folder structure with explanation of each directory's purpose
 - List of skills/plugins to enable (with one-line justification each)
-- Any updates needed to Global Instructions
+- Any updates needed to Instructions for Claude
 - Recommended context files to create (e.g., `about.md`, `examples/`)
 - URLs to link as context sources (external docs, style guides, live resources)
 - A suggested first task to sanity-check the setup
